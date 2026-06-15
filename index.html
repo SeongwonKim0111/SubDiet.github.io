@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>구독 다이어트 · 새는 구독료를 한눈에</title>
+<style>
+  /* ===== Design tokens ===== */
+  :root{
+    --bg:#EEF0F6;            /* cool light grey-lavender paper */
+    --bg-2:#E4E7F0;
+    --surface:#FFFFFF;
+    --ink:#171830;          /* deep indigo ink */
+    --ink-soft:#5A5E78;
+    --muted:#9095AE;
+    --line:#E2E4EE;
+    --mint:#0FB995;         /* savings / positive */
+    --mint-deep:#0A8E72;
+    --mint-soft:#DBF7EF;
+    --coral:#FF5566;        /* urgent / cancel */
+    --coral-soft:#FFE3E6;
+    --amber:#F4A413;        /* trial deadline */
+    --amber-soft:#FDEFD2;
+    --indigo:#4B53C6;       /* spend accent */
+    --indigo-soft:#E6E8FB;
+    --shadow:0 1px 2px rgba(23,24,48,.04),0 8px 24px rgba(23,24,48,.06);
+    --shadow-lg:0 12px 40px rgba(23,24,48,.12);
+    --r:18px;
+    --r-sm:12px;
+    --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--sans);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #F4EFFA 0%, rgba(244,239,250,0) 60%),
+      radial-gradient(900px 500px at -10% 0%, #E6F6F1 0%, rgba(230,246,241,0) 55%),
+      var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    min-height:100vh;
+    font-feature-settings:"tnum" 1,"cv01" 1;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 22px 80px}
+
+  /* ===== Header ===== */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:42px;height:42px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(145deg,var(--mint),var(--mint-deep));
+    display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(15,185,149,.35);
+  }
+  .logo svg{width:24px;height:24px}
+  .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .brand p{font-size:12.5px;color:var(--ink-soft);font-weight:500;margin-top:1px}
+  .btn{
+    font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:none;
+    border-radius:12px;padding:11px 16px;display:inline-flex;align-items:center;gap:7px;
+    transition:transform .08s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--ink);color:#fff;box-shadow:var(--shadow)}
+  .btn-primary:hover{box-shadow:var(--shadow-lg)}
+  .btn-ghost{background:transparent;color:var(--ink-soft);padding:9px 12px}
+  .btn-ghost:hover{background:rgba(23,24,48,.05);color:var(--ink)}
+  .btn svg{width:17px;height:17px}
+
+  /* ===== Hero: 구독 체중계 ===== */
+  .hero{
+    background:linear-gradient(160deg,#1B1D3A 0%,#272A57 100%);
+    color:#fff;border-radius:24px;padding:30px 30px 26px;position:relative;overflow:hidden;
+    box-shadow:var(--shadow-lg);margin-bottom:18px;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-80px;top:-80px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle,rgba(15,185,149,.35),transparent 65%);
+  }
+  .hero-eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#AEB2E0;text-transform:uppercase}
+  .hero-amt{font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:6px 0 2px}
+  .hero-amt small{font-size:24px;font-weight:700;opacity:.7;margin-left:2px}
+  .hero-sub{font-size:13.5px;color:#C7CAEC}
+  /* weigh-in gauge */
+  .scale{margin-top:22px;position:relative;z-index:1}
+  .scale-track{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+  .scale-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),#5EEAD4);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .scale-marks{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#9094c8}
+  .scale-cap{display:flex;align-items:center;gap:7px;margin-top:14px;font-size:13px;color:#D7D9F2}
+  .scale-cap b{color:#fff}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px}
+
+  /* ===== Stat row ===== */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
+  .stat{background:var(--surface);border-radius:var(--r);padding:18px 18px 16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .stat .k{font-size:12.5px;color:var(--ink-soft);font-weight:600;display:flex;align-items:center;gap:6px}
+  .stat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+  .stat .v small{font-size:14px;font-weight:700;color:var(--muted)}
+  .stat .d{font-size:12px;color:var(--muted);margin-top:3px}
+  .dot{width:8px;height:8px;border-radius:3px}
+
+  /* ===== Section heading ===== */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 13px}
+  .sec-head h2{font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .sec-head .meta{font-size:12.5px;color:var(--muted);font-weight:600}
+
+  /* ===== Diet recommendation (signature) ===== */
+  .diet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px;box-shadow:var(--shadow);margin-bottom:26px}
+  .diet-banner{
+    background:linear-gradient(135deg,var(--mint-soft),#EAFBF5);border-radius:14px;padding:16px 18px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  }
+  .diet-banner .lead{font-size:13.5px;color:var(--mint-deep);font-weight:700}
+  .diet-banner .big{font-size:24px;font-weight:800;color:#08624E;letter-spacing:-.02em;margin-top:2px}
+  .diet-banner .big small{font-size:14px;font-weight:700;color:var(--mint-deep)}
+  .alert-list{padding:6px 6px 4px}
+  .alert{display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:12px}
+  .alert+.alert{border-top:1px solid var(--line)}
+  .alert-ico{width:38px;height:38px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center}
+  .alert-ico svg{width:19px;height:19px}
+  .alert .body{flex:1;min-width:0}
+  .alert .body .t{font-size:14px;font-weight:700}
+  .alert .body .s{font-size:12.5px;color:var(--ink-soft);margin-top:1px}
+  .alert .act{flex:0 0 auto}
+  .mini{font-size:12.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:9px;padding:7px 11px;cursor:pointer;font-family:inherit;transition:background .12s}
+  .mini:hover{background:var(--bg)}
+  .mini.danger{color:var(--coral);border-color:var(--coral-soft)}
+  .mini.danger:hover{background:var(--coral-soft)}
+
+  /* ===== Toolbar ===== */
+  .toolbar{display:flex;gap:10px;align-items:center;margin:0 2px 13px;flex-wrap:wrap}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:99px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-soft);cursor:pointer;font-family:inherit;transition:.12s}
+  .chip:hover{border-color:var(--muted)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .spacer{flex:1}
+  select.sort{font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-soft);border:1px solid var(--line);
+    background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer}
+
+  /* ===== Subscription cards ===== */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px 17px 14px;
+    box-shadow:var(--shadow);position:relative;transition:transform .1s ease, box-shadow .15s ease}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .card.flag{border-color:#FBD9DD}
+  .card-top{display:flex;align-items:flex-start;gap:12px}
+  .ic{width:44px;height:44px;border-radius:13px;flex:0 0 auto;display:grid;place-items:center;
+    font-weight:800;font-size:18px;color:#fff}
+  .card-top .name{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+  .card-top .cat{font-size:12px;color:var(--ink-soft);font-weight:600;margin-top:1px}
+  .card-cost{text-align:right;margin-left:auto}
+  .card-cost .amt{font-size:18px;font-weight:800;letter-spacing:-.02em}
+  .card-cost .cyc{font-size:11.5px;color:var(--muted);font-weight:600}
+  .card-meta{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .tag{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px}
+  .tag-due{background:var(--indigo-soft);color:var(--indigo)}
+  .tag-trial{background:var(--amber-soft);color:#B97400}
+  .tag-idle{background:var(--coral-soft);color:var(--coral)}
+  .tag-ok{background:var(--mint-soft);color:var(--mint-deep)}
+  .card-actions{display:flex;gap:7px;margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+  .card-actions .mini{flex:1;text-align:center;justify-content:center}
+
+  /* ===== Empty ===== */
+  .empty{text-align:center;padding:54px 20px;color:var(--muted)}
+  .empty svg{width:46px;height:46px;opacity:.5;margin-bottom:10px}
+  .empty p{font-size:14px;font-weight:600}
+
+  /* ===== Modal ===== */
+  .ov{position:fixed;inset:0;background:rgba(23,24,48,.45);backdrop-filter:blur(3px);display:none;
+    align-items:flex-end;justify-content:center;z-index:50;padding:0}
+  .ov.show{display:flex}
+  .sheet{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 22px 26px;
+    box-shadow:var(--shadow-lg);max-height:92vh;overflow:auto;animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{transform:translateY(30px);opacity:.4}to{transform:translateY(0);opacity:1}}
+  .sheet h3{font-size:18px;font-weight:800;margin-bottom:4px}
+  .sheet .desc{font-size:13px;color:var(--ink-soft);margin-bottom:18px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-bottom:6px}
+  .field input,.field select{width:100%;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--ink);
+    border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;transition:border .12s}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px var(--mint-soft)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .switch{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+  .switch input{width:auto;accent-color:var(--mint)}
+  .switch span{font-size:13.5px;font-weight:700}
+  .sheet-actions{display:flex;gap:10px;margin-top:20px}
+  .sheet-actions .btn{flex:1;justify-content:center;padding:13px}
+  .btn-cancel{background:var(--bg);color:var(--ink-soft)}
+
+  .foot{text-align:center;margin-top:34px;font-size:12px;color:var(--muted)}
+  .foot button{background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;
+    text-decoration:underline;cursor:pointer}
+
+  @media (max-width:680px){
+    .stats{grid-template-columns:1fr;gap:11px}
+    .grid{grid-template-columns:1fr}
+    .hero-amt{font-size:44px}
+    .wrap{padding:20px 16px 60px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 13c2-1 4-1 6 0s4 1 6 0 4-1 6 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3v6m0 0-2.5-2.5M12 9l2.5-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h1>구독 다이어트</h1>
+        <p>새는 구독료를 한눈에, 해지 타이밍은 놓치지 않게</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="addBtn">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      구독 추가
+    </button>
+  </div>
+
+  <!-- Hero: 구독 체중계 -->
+  <div class="hero">
+    <div class="hero-eyebrow">이번 달 빠져나갈 구독료</div>
+    <div class="hero-amt num">₩<span id="heroMonthly">0</span></div>
+    <div class="hero-sub" id="heroSub">매달 고정으로 나가는 금액이에요</div>
+
+    <div class="scale">
+      <div class="scale-track"><div class="scale-fill" id="scaleFill" style="width:0%"></div></div>
+      <div class="scale-marks"><span>0</span><span>가벼움</span><span>적정</span><span>과체중</span><span>₩100,000+</span></div>
+      <div class="scale-cap">
+        <span class="pill" id="weighPill" style="background:rgba(15,185,149,.2);color:#5EEAD4">측정 중</span>
+        <span>연간 환산 <b class="num" id="heroYearly">₩0</b> · 구독 <b class="num" id="heroCount">0</b>개</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="k"><span class="dot" style="background:var(--indigo)"></span>가장 비싼 구독</div>
+      <div class="v" id="topName">—</div>
+      <div class="d" id="topAmt">월 ₩0</div>
+    </div>
+    <div class="stat">
+      <div class="k"><span class="dot" style="background:var(--amber)"></span>곧 결제 예정 (7일 내)</div>
+      <div class="v num" id="dueCount">0<small>건</small></div>
+      <div class="d num" id="dueAmt">₩0</div>
+    </div>
+    <div class="stat">
+      <div class="k"><span class="dot" style="background:var(--coral)"></span>정리하면 아끼는 돈</div>
+      <div class="v num" id="saveMonthly" style="color:var(--mint-deep)">₩0<small>/월</small></div>
+      <div class="d num" id="saveYearly">연 ₩0 절약</div>
+    </div>
+  </div>
+
+  <!-- Diet recommendation (signature) -->
+  <div class="sec-head"><h2>🥗 다이어트 추천</h2><span class="meta" id="dietMeta">분석 중</span></div>
+  <div class="diet">
+    <div class="diet-banner">
+      <div>
+        <div class="lead">안 쓰는 구독과 무료체험을 정리하면</div>
+        <div class="big num">월 <span id="bannerMonthly">₩0</span> <small>· 연 <span id="bannerYearly">₩0</span> 절약</small></div>
+      </div>
+      <div style="font-size:40px">💸</div>
+    </div>
+    <div class="alert-list" id="alertList"></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="sec-head"><h2>내 구독</h2><span class="meta" id="listMeta">0개</span></div>
+  <div class="toolbar">
+    <div class="chips" id="catChips"></div>
+    <div class="spacer"></div>
+    <select class="sort" id="sortSel">
+      <option value="cost">금액 높은순</option>
+      <option value="due">결제일 가까운순</option>
+      <option value="name">이름순</option>
+      <option value="idle">오래 안 쓴순</option>
+    </select>
+  </div>
+
+  <!-- List -->
+  <div class="grid" id="grid"></div>
+
+  <div class="foot">
+    구독 다이어트 · 개인 프로젝트 데모 &nbsp;·&nbsp;
+    <button id="resetBtn">샘플 데이터로 초기화</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="ov" id="ov">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">구독 추가</h3>
+    <p class="desc">매달 또는 매년 빠져나가는 정기 결제를 등록하세요.</p>
+    <input type="hidden" id="fId" />
+    <div class="field">
+      <label for="fName">서비스 이름</label>
+      <input id="fName" placeholder="예: 넷플릭스, 유튜브 프리미엄" autocomplete="off" />
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="fCost">결제 금액 (원)</label>
+        <input id="fCost" type="number" inputmode="numeric" placeholder="13500" />
+      </div>
+      <div class="field">
+        <label for="fCycle">결제 주기</label>
+        <select id="fCycle">
+          <option value="monthly">매월</option>
+          <option value="yearly">매년</option>
+          <option value="weekly">매주</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="fCat">카테고리</label>
+        <select id="fCat">
+          <option>영상/OTT</option><option>음악</option><option>생산성</option>
+          <option>클라우드/AI</option><option>게임</option><option>뉴스/멤버십</option>
+          <option>운동/건강</option><option>기타</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fNext">다음 결제일</label>
+        <input id="fNext" type="date" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="fLast">마지막으로 쓴 날 (선택)</label>
+      <input id="fLast" type="date" />
+    </div>
+    <label class="switch" for="fTrial">
+      <input type="checkbox" id="fTrial" />
+      <span>무료체험 중 — 종료 전에 알려주세요</span>
+    </label>
+    <div class="field" id="trialWrap" style="display:none;margin-top:12px">
+      <label for="fTrialEnd">무료체험 종료일</label>
+      <input id="fTrialEnd" type="date" />
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-cancel" id="cancelBtn">취소</button>
+      <button class="btn btn-primary" id="saveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 구독 다이어트 ================= */
+const KEY = "subdiet.v1";
+const WEEKS_PER_MONTH = 4.345;
+const IDLE_DAYS = 45; // 이 일수 이상 안 쓰면 "정리 후보"
+
+/* ---- storage (localStorage, 실패 시 메모리 폴백) ---- */
+let memStore = null;
+function load(){
+  try{ const r = localStorage.getItem(KEY); if(r) return JSON.parse(r); }
+  catch(e){ if(memStore) return memStore; }
+  return null;
+}
+function save(data){
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch(e){ memStore = data; }
+}
+
+/* ---- 색상 팔레트 (아이콘) ---- */
+const PALETTE = ["#E50914","#1DB954","#4B53C6","#0FB995","#F4A413","#FF5566","#7C3AED","#0EA5E9","#EC4899","#14B8A6"];
+function colorFor(name){ let h=0; for(const c of name) h=(h*31+c.charCodeAt(0))>>>0; return PALETTE[h%PALETTE.length]; }
+
+/* ---- 샘플 데이터 ---- */
+function seed(){
+  const today = new Date();
+  const d = (offset)=>{ const t=new Date(today); t.setDate(t.getDate()+offset); return t.toISOString().slice(0,10); };
+  return [
+    {id:id(), name:"넷플릭스", cost:17000, cycle:"monthly", cat:"영상/OTT", next:d(8),  last:d(-2),  trial:false},
+    {id:id(), name:"유튜브 프리미엄", cost:14900, cycle:"monthly", cat:"영상/OTT", next:d(3), last:d(-1), trial:false},
+    {id:id(), name:"멜론", cost:10900, cycle:"monthly", cat:"음악", next:d(19), last:d(-70), trial:false},
+    {id:id(), name:"ChatGPT Plus", cost:29000, cycle:"monthly", cat:"클라우드/AI", next:d(12), last:d(-1), trial:false},
+    {id:id(), name:"노션 플러스", cost:120000, cycle:"yearly", cat:"생산성", next:d(140), last:d(-5), trial:false},
+    {id:id(), name:"왓챠", cost:7900, cycle:"monthly", cat:"영상/OTT", next:d(5), last:d(-92), trial:false},
+    {id:id(), name:"쿠팡 와우", cost:7890, cycle:"monthly", cat:"뉴스/멤버십", next:d(22), last:d(-3), trial:false},
+    {id:id(), name:"어도비 CC", cost:24000, cycle:"monthly", cat:"생산성", next:d(2), last:d(-1), trial:true, trialEnd:d(2)},
+    {id:id(), name:"디즈니+", cost:9900, cycle:"monthly", cat:"영상/OTT", next:d(6), last:d(-1), trial:true, trialEnd:d(6)},
+  ];
+}
+function id(){ return Math.random().toString(36).slice(2,9); }
+
+/* ---- 상태 ---- */
+let subs = load() || seed();
+if(!load()) save(subs);
+let filterCat = "전체";
+let sortBy = "cost";
+
+/* ---- 계산 ---- */
+function monthly(s){
+  if(s.cycle==="yearly") return s.cost/12;
+  if(s.cycle==="weekly") return s.cost*WEEKS_PER_MONTH;
+  return s.cost;
+}
+function won(n){ return "₩"+Math.round(n).toLocaleString("ko-KR"); }
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const t = new Date(dateStr); t.setHours(0,0,0,0);
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((t-now)/86400000);
+}
+function daysSince(dateStr){
+  if(!dateStr) return null;
+  const t = new Date(dateStr); t.setHours(0,0,0,0);
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((now-t)/86400000);
+}
+function isIdle(s){ const ds = daysSince(s.last); return ds!==null && ds>=IDLE_DAYS; }
+function cycleLabel(c){ return c==="yearly"?"연 결제": c==="weekly"?"주 결제":"월 결제"; }
+
+/* ---- 렌더 ---- */
+function render(){
+  const totalMonthly = subs.reduce((a,s)=>a+monthly(s),0);
+  const totalYearly = totalMonthly*12;
+
+  // hero
+  $("#heroMonthly").textContent = Math.round(totalMonthly).toLocaleString("ko-KR");
+  $("#heroYearly").textContent = won(totalYearly);
+  $("#heroCount").textContent = subs.length;
+  $("#heroSub").textContent = subs.length
+    ? `${subs.length}개 구독이 매달 고정으로 나가요`
+    : "아직 등록한 구독이 없어요";
+
+  // weigh-in gauge (0~120,000 범위로 시각화)
+  const pct = Math.min(100, totalMonthly/120000*100);
+  $("#scaleFill").style.width = pct+"%";
+  const pill = $("#weighPill");
+  let label, col;
+  if(totalMonthly<30000){ label="가벼움 👍"; col=["rgba(15,185,149,.2)","#5EEAD4"]; }
+  else if(totalMonthly<60000){ label="적정"; col=["rgba(244,164,19,.2)","#FBD36B"]; }
+  else if(totalMonthly<90000){ label="살짝 과체중"; col=["rgba(255,85,102,.18)","#FF98A3"]; }
+  else { label="다이어트 필요 🚨"; col=["rgba(255,85,102,.25)","#FF98A3"]; }
+  pill.textContent = label; pill.style.background=col[0]; pill.style.color=col[1];
+
+  // stats
+  const sorted = [...subs].sort((a,b)=>monthly(b)-monthly(a));
+  if(sorted[0]){ $("#topName").textContent = sorted[0].name; $("#topAmt").textContent = "월 "+won(monthly(sorted[0])); }
+  else { $("#topName").textContent="—"; $("#topAmt").textContent="월 ₩0"; }
+
+  const dueSoon = subs.filter(s=>{ const d=daysUntil(s.next); return d!==null && d>=0 && d<=7; });
+  $("#dueCount").innerHTML = dueSoon.length+'<small>건</small>';
+  $("#dueAmt").textContent = won(dueSoon.reduce((a,s)=>a+s.cost,0));
+
+  // savings = 정리 후보(idle) + 무료체험
+  const cutItems = subs.filter(s=>isIdle(s) || s.trial);
+  const saveM = cutItems.reduce((a,s)=>a+monthly(s),0);
+  $("#saveMonthly").innerHTML = won(saveM)+'<small>/월</small>';
+  $("#saveYearly").textContent = "연 "+won(saveM*12)+" 절약";
+  $("#bannerMonthly").textContent = won(saveM);
+  $("#bannerYearly").textContent = won(saveM*12);
+
+  renderAlerts();
+  renderChips();
+  renderList();
+}
+
+function renderAlerts(){
+  const list = $("#alertList");
+  const items = [];
+
+  // 무료체험 종료 임박 (D-day asc)
+  subs.filter(s=>s.trial && s.trialEnd!=null)
+      .sort((a,b)=>daysUntil(a.trialEnd)-daysUntil(b.trialEnd))
+      .forEach(s=>{
+    const d = daysUntil(s.trialEnd);
+    const urgent = d!==null && d<=3;
+    items.push({
+      ico:"⏰", bg: urgent?"var(--coral-soft)":"var(--amber-soft)", col: urgent?"var(--coral)":"#B97400",
+      t:`${s.name} 무료체험 ${d<=0?"오늘 종료":"D-"+d}`,
+      s:`해지 안 하면 ${cycleLabel(s.cycle)} ${won(s.cost)} 청구돼요`,
+      sub:s, kind:"trial"
+    });
+  });
+
+  // 오래 안 쓴 구독
+  subs.filter(s=>isIdle(s) && !s.trial)
+      .sort((a,b)=>daysSince(b.last)-daysSince(a.last))
+      .forEach(s=>{
+    items.push({
+      ico:"🌙", bg:"var(--coral-soft)", col:"var(--coral)",
+      t:`${s.name} ${daysSince(s.last)}일째 안 씀`,
+      s:`해지하면 월 ${won(monthly(s))} 아껴요`,
+      sub:s, kind:"idle"
+    });
+  });
+
+  $("#dietMeta").textContent = items.length ? `${items.length}건 발견` : "깨끗해요";
+
+  if(!items.length){
+    list.innerHTML = `<div style="padding:22px 12px;text-align:center;color:var(--mint-deep);font-weight:700;font-size:13.5px">
+      🎉 정리할 구독이 없어요. 군살 없는 구독 라이프!</div>`;
+    return;
+  }
+  list.innerHTML = items.map((it,i)=>`
+    <div class="alert">
+      <div class="alert-ico" style="background:${it.bg};color:${it.col};font-size:18px">${it.ico}</div>
+      <div class="body"><div class="t">${esc(it.t)}</div><div class="s">${esc(it.s)}</div></div>
+      <div class="act">
+        ${it.kind==="trial"
+          ? `<button class="mini" data-keep="${it.sub.id}">계속 쓸래요</button>`
+          : `<button class="mini" data-used="${it.sub.id}">아직 써요</button>`}
+        <button class="mini danger" data-cancel="${it.sub.id}">해지</button>
+      </div>
+    </div>`).join("");
+}
+
+function renderChips(){
+  const cats = ["전체", ...Array.from(new Set(subs.map(s=>s.cat)))];
+  $("#catChips").innerHTML = cats.map(c=>
+    `<button class="chip ${c===filterCat?"on":""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+}
+
+function renderList(){
+  let arr = subs.filter(s=>filterCat==="전체"||s.cat===filterCat);
+  arr.sort((a,b)=>{
+    if(sortBy==="cost") return monthly(b)-monthly(a);
+    if(sortBy==="name") return a.name.localeCompare(b.name,"ko");
+    if(sortBy==="due"){ const x=daysUntil(a.next)??9999, y=daysUntil(b.next)??9999; return x-y; }
+    if(sortBy==="idle"){ return (daysSince(b.last)??-1)-(daysSince(a.last)??-1); }
+    return 0;
+  });
+  $("#listMeta").textContent = `${arr.length}개 · 월 ${won(arr.reduce((a,s)=>a+monthly(s),0))}`;
+
+  const grid = $("#grid");
+  if(!arr.length){
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <p>이 카테고리에 구독이 없어요</p></div>`;
+    return;
+  }
+  grid.innerHTML = arr.map(s=>{
+    const dueD = daysUntil(s.next);
+    const idle = isIdle(s);
+    const tags = [];
+    if(s.trial && s.trialEnd!=null){
+      const td = daysUntil(s.trialEnd);
+      tags.push(`<span class="tag tag-trial">🎁 체험 ${td<=0?"오늘 종료":"D-"+td}</span>`);
+    }
+    if(dueD!==null) tags.push(`<span class="tag tag-due">📅 ${dueD<=0?"오늘 결제":"D-"+dueD}</span>`);
+    if(idle) tags.push(`<span class="tag tag-idle">🌙 ${daysSince(s.last)}일 미사용</span>`);
+    else if(s.last) tags.push(`<span class="tag tag-ok">✓ 최근 사용</span>`);
+    const c = colorFor(s.name);
+    return `<div class="card ${idle||s.trial?"flag":""}">
+      <div class="card-top">
+        <div class="ic" style="background:${c}">${esc(s.name.trim().charAt(0))}</div>
+        <div><div class="name">${esc(s.name)}</div><div class="cat">${esc(s.cat)}</div></div>
+        <div class="card-cost">
+          <div class="amt num">${won(s.cost)}</div>
+          <div class="cyc">${cycleLabel(s.cycle)} · 월 ${won(monthly(s))}</div>
+        </div>
+      </div>
+      <div class="card-meta">${tags.join("")}</div>
+      <div class="card-actions">
+        <button class="mini" data-used="${s.id}">방금 썼어요</button>
+        <button class="mini" data-edit="${s.id}">수정</button>
+        <button class="mini danger" data-cancel="${s.id}">해지</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ---- 헬퍼 ---- */
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+/* ---- 이벤트: 리스트/알림 위임 ---- */
+document.body.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.cat!==undefined){ filterCat=t.dataset.cat; render(); }
+  else if(t.dataset.used){ const s=subs.find(x=>x.id===t.dataset.used); if(s){s.last=todayStr(); commit();} }
+  else if(t.dataset.keep){ const s=subs.find(x=>x.id===t.dataset.keep); if(s){s.trial=false; commit();} }
+  else if(t.dataset.edit){ openEdit(t.dataset.edit); }
+  else if(t.dataset.cancel){ const s=subs.find(x=>x.id===t.dataset.cancel);
+    if(s && confirm(`'${s.name}' 구독을 해지(삭제)할까요?`)){ subs=subs.filter(x=>x.id!==s.id); commit(); } }
+});
+
+$("#sortSel").addEventListener("change",e=>{ sortBy=e.target.value; renderList(); });
+
+/* ---- 모달 ---- */
+const ov=$("#ov");
+function openAdd(){
+  $("#sheetTitle").textContent="구독 추가";
+  $("#fId").value=""; $("#fName").value=""; $("#fCost").value="";
+  $("#fCycle").value="monthly"; $("#fCat").selectedIndex=0;
+  $("#fNext").value=todayStr(); $("#fLast").value=""; $("#fTrial").checked=false;
+  $("#fTrialEnd").value=""; $("#trialWrap").style.display="none";
+  ov.classList.add("show"); setTimeout(()=>$("#fName").focus(),50);
+}
+function openEdit(eid){
+  const s=subs.find(x=>x.id===eid); if(!s) return;
+  $("#sheetTitle").textContent="구독 수정";
+  $("#fId").value=s.id; $("#fName").value=s.name; $("#fCost").value=s.cost;
+  $("#fCycle").value=s.cycle; $("#fCat").value=s.cat;
+  $("#fNext").value=s.next||""; $("#fLast").value=s.last||"";
+  $("#fTrial").checked=!!s.trial; $("#fTrialEnd").value=s.trialEnd||"";
+  $("#trialWrap").style.display=s.trial?"block":"none";
+  ov.classList.add("show");
+}
+function closeSheet(){ ov.classList.remove("show"); }
+$("#addBtn").addEventListener("click",openAdd);
+$("#cancelBtn").addEventListener("click",closeSheet);
+ov.addEventListener("click",e=>{ if(e.target===ov) closeSheet(); });
+$("#fTrial").addEventListener("change",e=>{ $("#trialWrap").style.display=e.target.checked?"block":"none"; });
+
+$("#saveBtn").addEventListener("click",()=>{
+  const name=$("#fName").value.trim();
+  const cost=parseFloat($("#fCost").value);
+  if(!name){ alert("서비스 이름을 입력해 주세요."); return; }
+  if(!cost||cost<=0){ alert("결제 금액을 입력해 주세요."); return; }
+  const obj={
+    name, cost, cycle:$("#fCycle").value, cat:$("#fCat").value,
+    next:$("#fNext").value||null, last:$("#fLast").value||null,
+    trial:$("#fTrial").checked, trialEnd:$("#fTrial").checked?($("#fTrialEnd").value||null):null
+  };
+  const eid=$("#fId").value;
+  if(eid){ const s=subs.find(x=>x.id===eid); Object.assign(s,obj); }
+  else { obj.id=id(); subs.push(obj); }
+  commit(); closeSheet();
+});
+
+$("#resetBtn").addEventListener("click",()=>{
+  if(confirm("샘플 데이터로 초기화할까요? 현재 목록은 사라져요.")){ subs=seed(); commit(); }
+});
+
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+
+function commit(){ save(subs); render(); }
+
+/* ---- init ---- */
+render();
+</script>
+</body>
+</html>
